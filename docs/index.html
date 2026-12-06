@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ASD VPN — клиент для VPN-подписок на Android</title>
+  <meta name="description" content="ASD VPN — бесплатный клиент для VPN-подписок на ядре Xray: VLESS, REALITY, VMess, Trojan, Shadowsocks." />
+  <meta name="theme-color" content="#0a0912" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <style>
+    :root { --bg: #0a0912; --card: #15121f; --line: #262036; --text: #eeeaf8; --muted: #9b93b3; --accent: #7c5cff; --accent-2: #a78bfa; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: radial-gradient(900px 500px at 50% -10%, #2a1d5c 0%, transparent 70%), var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    main { max-width: 880px; margin: 0 auto; padding: 32px 20px 64px; }
+    header { display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; }
+    .brand b { color: var(--accent-2); }
+    .brand img { width: 32px; height: 32px; }
+    .lang { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 10px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 14px; }
+    .hero { text-align: center; padding: 56px 0 40px; }
+    .hero img { width: 112px; height: 112px; border-radius: 28px; box-shadow: 0 20px 60px rgba(124, 92, 255, .35); }
+    h1 { font-size: clamp(28px, 5vw, 42px); line-height: 1.15; margin: 24px 0 12px; letter-spacing: -.5px; }
+    .lead { color: var(--muted); font-size: 18px; max-width: 560px; margin: 0 auto; }
+    .dl { margin-top: 32px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .btn { display: inline-flex; align-items: center; gap: 10px; background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; font-size: 17px; padding: 15px 28px; border-radius: 16px; }
+    .btn:hover { background: #6a45f5; }
+    .btn svg { width: 20px; height: 20px; }
+    .meta { color: var(--muted); font-size: 14px; }
+    .meta a { color: var(--accent-2); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 48px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+    .card h3 { margin: 0 0 6px; font-size: 17px; }
+    .card p { margin: 0; color: var(--muted); font-size: 15px; }
+    h2 { margin: 56px 0 16px; font-size: 24px; }
+    ol { padding-left: 22px; color: var(--muted); }
+    ol li { margin: 6px 0; }
+    ol b { color: var(--text); font-weight: 600; }
+    .sha { font-family: ui-monospace, Consolas, monospace; font-size: 12px; word-break: break-all; color: var(--muted); }
+    footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; }
+    footer a { color: var(--muted); }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><img src="icon.svg" alt="" />ASD <b>VPN</b></div>
+    <button class="lang" id="lang">English</button>
+  </header>
+
+  <section class="hero">
+    <img src="icon.svg" alt="ASD VPN" />
+    <h1 data-i="title">Ваша VPN-подписка — в одно касание</h1>
+    <p class="lead" data-i="lead">Бесплатный клиент на ядре Xray. Добавьте ссылку от своего провайдера, и все серверы, срок действия и трафик подтянутся сами.</p>
+    <div class="dl">
+      <a class="btn" id="dl-btn" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg>
+        <span data-i="download">Скачать для Android</span>
+      </a>
+      <div class="meta" id="dl-meta"><span data-i="android">Android 8.0 и новее</span></div>
+      <div class="meta"><a id="all-link" href="#" data-i="other">Другие версии (armv7, x86_64)</a></div>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="card"><h3 data-i="f1t">Подписка на виду</h3><p data-i="f1">Ссылка от провайдера — и готово. Автообновление, срок, остаток трафика и объявления провайдера.</p></div>
+    <div class="card"><h3 data-i="f2t">Современные протоколы</h3><p data-i="f2">VLESS с REALITY и xhttp, VMess, Trojan, Shadowsocks и готовые JSON-конфигурации с автовыбором сервера.</p></div>
+    <div class="card"><h3 data-i="f3t">Умная маршрутизация</h3><p data-i="f3">Сайты своей страны напрямую, блокировка рекламы, выбор приложений, которые работают без VPN.</p></div>
+    <div class="card"><h3 data-i="f4t">Ничего лишнего</h3><p data-i="f4">Без рекламы, аналитики и регистрации. Данные остаются на телефоне.</p></div>
+  </section>
+
+  <h2 data-i="howt">Как установить</h2>
+  <ol>
+    <li data-i="h1"><b>Скачайте APK</b> по кнопке выше.</li>
+    <li data-i="h2"><b>Откройте файл</b> и разрешите установку из браузера, если Android спросит.</li>
+    <li data-i="h3"><b>Добавьте подписку</b>: нажмите «+» и вставьте ссылку от провайдера.</li>
+    <li data-i="h4"><b>Нажмите кнопку включения.</b> Новые версии приложение предложит установить само.</li>
+  </ol>
+
+  <h2 data-i="sumt">Проверка подлинности</h2>
+  <p class="meta" data-i="sum">Все версии подписаны одним ключом. SHA-256 сертификата подписи:</p>
+  <p class="sha" id="cert">—</p>
+
+  <footer>
+    <span>© ASD VPN</span>
+    <span><a href="privacy.html" data-i="privacy">Политика конфиденциальности</a> · <a id="src-link" href="#" data-i="src">Исходный код</a></span>
+  </footer>
+</main>
+<script>
+  // Репозиторий с релизами (владелец/имя) и отпечаток сертификата подписи
+  const REPO = 'asd-vpn-app/asd-vpn';
+  const CERT = 'c2b646086c0afd10f35a55e731f5ff9791c35c4b670951ca68479e9046e0600a';
+
+  const EN = {
+    title: 'Your VPN subscription, one tap away',
+    lead: 'A free client built on the Xray core. Add the link from your provider and all servers, the expiry date and traffic load on their own.',
+    download: 'Download for Android', android: 'Android 8.0 and newer', other: 'Other builds (armv7, x86_64)',
+    f1t: 'Your subscription at a glance', f1: 'Paste your provider’s link and you’re set. Auto-update, expiry date, traffic left and provider announcements.',
+    f2t: 'Modern protocols', f2: 'VLESS with REALITY and xhttp, VMess, Trojan, Shadowsocks, plus ready-made JSON configs with automatic server choice.',
+    f3t: 'Smart routing', f3: 'Local sites go direct, ads get blocked, and you choose which apps skip the VPN.',
+    f4t: 'Nothing extra', f4: 'No ads, no analytics, no sign-up. Your data stays on your phone.',
+    howt: 'How to install',
+    h1: '<b>Download the APK</b> with the button above.', h2: '<b>Open the file</b> and allow installs from your browser if Android asks.',
+    h3: '<b>Add a subscription</b>: tap “+” and paste your provider’s link.', h4: '<b>Tap the power button.</b> The app will offer new versions on its own.',
+    sumt: 'Verify the app', sum: 'Every version is signed with the same key. SHA-256 of the signing certificate:',
+    privacy: 'Privacy policy', src: 'Source code',
+  };
+  const RU = {};
+  document.querySelectorAll('[data-i]').forEach(el => (RU[el.dataset.i] = el.innerHTML));
+  let lang = (navigator.language || '').startsWith('ru') ? 'ru' : 'en';
+  function apply() {
+    const d = lang === 'ru' ? RU : EN;
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i]').forEach(el => (el.innerHTML = d[el.dataset.i]));
+    document.getElementById('lang').textContent = lang === 'ru' ? 'English' : 'Русский';
+  }
+  document.getElementById('lang').onclick = () => { lang = lang === 'ru' ? 'en' : 'ru'; apply(); };
+  apply();
+
+  document.getElementById('cert').textContent = CERT.match(/../g).join(':').toUpperCase();
+  const releases = REPO ? `https://github.com/${REPO}/releases/latest` : '#';
+  document.getElementById('all-link').href = releases;
+  document.getElementById('src-link').href = REPO ? `https://github.com/${REPO}` : '#';
+  const btn = document.getElementById('dl-btn');
+  btn.href = releases;
+  // Прямая ссылка на APK для arm64 из последнего релиза
+  if (REPO) fetch(`https://api.github.com/repos/${REPO}/releases/latest`)
+    .then(r => r.json())
+    .then(rel => {
+      const apk = (rel.assets || []).find(a => /arm64.*\.apk$/i.test(a.name));
+      if (!apk) return;
+      btn.href = apk.browser_download_url;
+      const mb = (apk.size / 1048576).toFixed(1);
+      document.getElementById('dl-meta').innerHTML = `v${String(rel.tag_name).replace(/^v/, '')} · ${mb} MB · ` + (lang === 'ru' ? RU.android : EN.android);
+    })
+    .catch(() => {});
+</script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+plugins {
+    id 'com.android.application'
+}
+
+def ks = rootProject.file('keystore.properties')
+def ksProps = new Properties()
+if (ks.exists()) ks.withInputStream { ksProps.load(it) }
+
+android {
+    namespace 'com.asd.vpn'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.asd.vpn'
+        minSdk 26
+        targetSdk 35
+        versionCode 7
+        versionName '1.2.0'
+    }
+
+    signingConfigs {
+        release {
+            if (ks.exists()) {
+                storeFile rootProject.file(ksProps['storeFile'])
+                storePassword ksProps['storePassword']
+                keyAlias ksProps['keyAlias']
+                keyPassword ksProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    // Интерфейс берём прямо из папки www проекта (копируется при сборке)
+    sourceSets {
+        main { assets.srcDirs = ['src/main/assets', layout.buildDirectory.dir('generated/web').get().asFile] }
+    }
+
+    // Отдельный APK под каждую архитектуру: ядро Xray весит ~35 МБ на каждую
+    splits {
+        abi {
+            enable true
+            reset()
+            include 'arm64-v8a', 'armeabi-v7a', 'x86_64'
+            universalApk false
+        }
+    }
+
+    packaging {
+        jniLibs { useLegacyPackaging true }
+        resources { excludes += ['assets/geoip-only-cn-private.dat'] }
+    }
+
+    androidResources {
+        ignoreAssetsPattern '!geoip-only-cn-private.dat'
+    }
+}
+
+dependencies {
+    implementation files('libs/libv2ray.aar')
+    implementation 'androidx.webkit:webkit:1.12.1'
+}
+
+def syncWeb = tasks.register('syncWeb', Sync) {
+    from rootProject.file('../www')
+    into layout.buildDirectory.dir('generated/web/www')
+}
+tasks.matching { it.name.startsWith('merge') && it.name.endsWith('Assets') || it.name.startsWith('generate') && it.name.endsWith('Assets') }.configureEach { dependsOn syncWeb }
+preBuild.dependsOn syncWeb

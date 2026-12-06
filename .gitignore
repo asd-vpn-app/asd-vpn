@@ -1,0 +1,19 @@
+# Ключ подписи и пароли: НИКОГДА не публиковать
+*.jks
+*.keystore
+keystore.properties
+
+# Локальные инструменты, сборки, готовые APK
+tools/
+dist/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/libs/*.aar
+.claude/
+
+# Системное
+.DS_Store
+Thumbs.db
+*.log
