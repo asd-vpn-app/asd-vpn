@@ -1,7 +1,7 @@
 {
   "name": "asd-vpn",
   "productName": "ASD VPN",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "ASD VPN — клиент для VPN-подписок на ядре Xray",
   "author": "ASD VPN",
   "license": "UNLICENSED",

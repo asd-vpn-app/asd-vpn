@@ -1,7 +1,7 @@
 'use strict';
 /* ================= Бренд ================= */
 const APP = {
-  name: 'ASD', suffix: 'VPN', version: '1.2.0',
+  name: 'ASD', suffix: 'VPN', version: '1.2.1',
   // Репозиторий GitHub, где публикуются релизы (владелец/имя). Пусто — проверка обновлений выключена
   repo: 'asd-vpn-app/asd-vpn',
 };
