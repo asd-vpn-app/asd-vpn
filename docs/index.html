@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ASD VPN — клиент для VPN-подписок на Android</title>
+  <title>ASD VPN — клиент для VPN-подписок на Android и Windows</title>
   <meta name="description" content="ASD VPN — бесплатный клиент для VPN-подписок на ядре Xray: VLESS, REALITY, VMess, Trojan, Shadowsocks." />
   <meta name="theme-color" content="#0a0912" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
@@ -25,6 +25,11 @@
     .btn { display: inline-flex; align-items: center; gap: 10px; background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; font-size: 17px; padding: 15px 28px; border-radius: 16px; }
     .btn:hover { background: #6a45f5; }
     .btn svg { width: 20px; height: 20px; }
+    .btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+    .opt { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 240px; }
+    .opt .btn { width: 100%; justify-content: center; }
+    .btn.alt { background: transparent; border: 1.5px solid var(--accent); color: var(--text); }
+    .btn.alt:hover { background: rgba(124, 92, 255, .15); }
     .meta { color: var(--muted); font-size: 14px; }
     .meta a { color: var(--accent-2); }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 48px; }
@@ -52,12 +57,22 @@
     <h1 data-i="title">Ваша VPN-подписка — в одно касание</h1>
     <p class="lead" data-i="lead">Бесплатный клиент на ядре Xray. Добавьте ссылку от своего провайдера, и все серверы, срок действия и трафик подтянутся сами.</p>
     <div class="dl">
-      <a class="btn" id="dl-btn" href="#">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg>
-        <span data-i="download">Скачать для Android</span>
-      </a>
-      <div class="meta" id="dl-meta"><span data-i="android">Android 8.0 и новее</span></div>
-      <div class="meta" id="win-row" hidden><a id="win-link" href="#" data-i="win">Скачать для Windows 10 и 11</a></div>
+      <div class="btns">
+        <div class="opt">
+          <a class="btn" id="dl-btn" href="#">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48l1.84-3.18a.38.38 0 0 0-.66-.38l-1.86 3.22a11.4 11.4 0 0 0-9.84 0L5.22 5.92a.38.38 0 0 0-.66.38L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>
+            <span data-i="download">Скачать для Android</span>
+          </a>
+          <div class="meta" id="dl-meta"><span data-i="android">Android 8.0 и новее</span></div>
+        </div>
+        <div class="opt">
+          <a class="btn alt" id="win-link" href="#">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.5v7H3zM11.5 4.35 21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.35z"/></svg>
+            <span data-i="win">Скачать для Windows</span>
+          </a>
+          <div class="meta" id="win-meta"><span data-i="winmeta">Windows 10 и 11, 64 бит</span></div>
+        </div>
+      </div>
       <div class="meta"><a id="all-link" href="#" data-i="other">Другие версии (armv7, x86_64)</a></div>
     </div>
   </section>
@@ -66,7 +81,7 @@
     <div class="card"><h3 data-i="f1t">Подписка на виду</h3><p data-i="f1">Ссылка от провайдера — и готово. Автообновление, срок, остаток трафика и объявления провайдера.</p></div>
     <div class="card"><h3 data-i="f2t">Современные протоколы</h3><p data-i="f2">VLESS с REALITY и xhttp, VMess, Trojan, Shadowsocks и готовые JSON-конфигурации с автовыбором сервера.</p></div>
     <div class="card"><h3 data-i="f3t">Умная маршрутизация</h3><p data-i="f3">Сайты своей страны напрямую, блокировка рекламы, выбор приложений, которые работают без VPN.</p></div>
-    <div class="card"><h3 data-i="f4t">Ничего лишнего</h3><p data-i="f4">Без рекламы, аналитики и регистрации. Данные остаются на телефоне.</p></div>
+    <div class="card"><h3 data-i="f4t">Ничего лишнего</h3><p data-i="f4">Без рекламы, аналитики и регистрации. Данные остаются на вашем устройстве.</p></div>
   </section>
 
   <h2 data-i="howt">Как установить</h2>
@@ -94,11 +109,11 @@
   const EN = {
     title: 'Your VPN subscription, one tap away',
     lead: 'A free client built on the Xray core. Add the link from your provider and all servers, the expiry date and traffic load on their own.',
-    download: 'Download for Android', win: 'Download for Windows 10 and 11', android: 'Android 8.0 and newer', other: 'Other builds (armv7, x86_64)',
+    download: 'Download for Android', win: 'Download for Windows', winmeta: 'Windows 10 and 11, 64-bit', android: 'Android 8.0 and newer', other: 'Other builds (armv7, x86_64)',
     f1t: 'Your subscription at a glance', f1: 'Paste your provider’s link and you’re set. Auto-update, expiry date, traffic left and provider announcements.',
     f2t: 'Modern protocols', f2: 'VLESS with REALITY and xhttp, VMess, Trojan, Shadowsocks, plus ready-made JSON configs with automatic server choice.',
     f3t: 'Smart routing', f3: 'Local sites go direct, ads get blocked, and you choose which apps skip the VPN.',
-    f4t: 'Nothing extra', f4: 'No ads, no analytics, no sign-up. Your data stays on your phone.',
+    f4t: 'Nothing extra', f4: 'No ads, no analytics, no sign-up. Your data stays on your device.',
     howt: 'How to install',
     h1: '<b>Download the APK</b> with the button above.', h2: '<b>Open the file</b> and allow installs from your browser if Android asks.',
     h3: '<b>Add a subscription</b>: tap “+” and paste your provider’s link.', h4: '<b>Tap the power button.</b> The app will offer new versions on its own.',
@@ -123,17 +138,23 @@
   document.getElementById('src-link').href = REPO ? `https://github.com/${REPO}` : '#';
   const btn = document.getElementById('dl-btn');
   btn.href = releases;
+  const win = document.getElementById('win-link');
+  win.href = releases;
   // Прямая ссылка на APK для arm64 из последнего релиза
   if (REPO) fetch(`https://api.github.com/repos/${REPO}/releases/latest`)
     .then(r => r.json())
     .then(rel => {
       const exe = (rel.assets || []).find(a => /windows.*\.exe$/i.test(a.name));
-      if (exe) { document.getElementById('win-link').href = exe.browser_download_url; document.getElementById('win-row').hidden = false; }
+      const ver = 'v' + String(rel.tag_name).replace(/^v/, '');
+      if (exe) {
+        win.href = exe.browser_download_url;
+        document.getElementById('win-meta').innerHTML = `${ver} · ${(exe.size / 1048576).toFixed(0)} MB · ` + (lang === 'ru' ? RU.winmeta : EN.winmeta);
+      }
       const apk = (rel.assets || []).find(a => /arm64.*\.apk$/i.test(a.name));
       if (!apk) return;
       btn.href = apk.browser_download_url;
       const mb = (apk.size / 1048576).toFixed(1);
-      document.getElementById('dl-meta').innerHTML = `v${String(rel.tag_name).replace(/^v/, '')} · ${mb} MB · ` + (lang === 'ru' ? RU.android : EN.android);
+      document.getElementById('dl-meta').innerHTML = `${ver} · ${mb} MB · ` + (lang === 'ru' ? RU.android : EN.android);
     })
     .catch(() => {});
 </script>
