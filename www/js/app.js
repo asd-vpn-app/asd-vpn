@@ -115,18 +115,21 @@ if (!I18N.has(S.settings.lang)) S.settings.lang = 'auto';
 if (!ROUTING.some(r => r.value === S.settings.routing)) S.settings.routing = 'bypass-ru';
 if (!Array.isArray(S.settings.splitPkgs)) S.settings.splitPkgs = [];
 const DEVICE = Native ? Native.info() : {};
+// Windows-версия: нет выбора приложений и системного Kill Switch
+const DESKTOP = DEVICE.platform === 'windows';
+const OS_NAME = DESKTOP ? 'Windows' : 'Android';
 if (DEVICE.appVersion) APP.version = DEVICE.appVersion;
 I18N.set(S.settings.lang);
 S.subs.forEach(s => s.servers.forEach(x => (x.ping = x.ping ?? null)));
 if (!S.settings.hwid) S.settings.hwid = [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join('');
-const userAgent = () => `${APP.name}${APP.suffix}/${APP.version}/Android/${S.settings.hwid}`;
+const userAgent = () => `${APP.name}${APP.suffix}/${APP.version}/${OS_NAME}/${S.settings.hwid}`;
 // Параметры запроса подписки (User-Agent, HWID, тайм-аут)
 function subOpts(sub) {
   const sendHwid = S.settings.sendHwid && (!sub || sub.sendHwid !== false);
   return {
     userAgent: userAgent(),
     timeout: S.settings.timeout,
-    headers: sendHwid ? { 'x-hwid': S.settings.hwid, 'x-device-os': 'Android', 'x-ver-os': DEVICE.release || '14', 'x-device-model': DEVICE.model || `${APP.name} ${APP.suffix}` } : {},
+    headers: sendHwid ? { 'x-hwid': S.settings.hwid, 'x-device-os': OS_NAME, 'x-ver-os': DEVICE.release || '14', 'x-device-model': DEVICE.model || `${APP.name} ${APP.suffix}` } : {},
   };
 }
 function save() {
@@ -578,9 +581,9 @@ function renderSettings() {
     <div class="page-title">${t('Настройки')}</div>
     <div class="section-label">${t('Подключение|раздел')}</div>
     <div class="card list">
-      ${item(I.shieldX, 'Kill Switch', t('Блокировать интернет, если VPN упал'), Native ? chevVal('') : tgl('killswitch'), 'toggle', 'killswitch')}
+      ${DESKTOP ? '' : item(I.shieldX, 'Kill Switch', t('Блокировать интернет, если VPN упал'), Native ? chevVal('') : tgl('killswitch'), 'toggle', 'killswitch')}
       ${item(I.route, t('Маршрутизация'), labelOf(ROUTING, st.routing), chevVal(''), 'routing')}
-      ${item(I.split, t('Приложения без VPN'), Native ? (st.splitPkgs.length ? t('Без VPN: {n}', { n: st.splitPkgs.length }) : t('Все приложения через VPN')) : st.splitOff.length ? SPLIT_APPS.filter(a => st.splitOff.includes(a.id)).map(a => t(a.name)).join(', ') : t('Все приложения через VPN'), chevVal(''), 'split')}
+      ${DESKTOP ? '' : item(I.split, t('Приложения без VPN'), Native ? (st.splitPkgs.length ? t('Без VPN: {n}', { n: st.splitPkgs.length }) : t('Все приложения через VPN')) : st.splitOff.length ? SPLIT_APPS.filter(a => st.splitOff.includes(a.id)).map(a => t(a.name)).join(', ') : t('Все приложения через VPN'), chevVal(''), 'split')}
       ${item(I.ban, t('Блокировка рекламы'), t('Реклама и трекеры на уровне DNS'), tgl('adblock'), 'toggle', 'adblock')}
     </div>
     <div class="section-label">${t('Обновление подписок')}</div>
@@ -774,8 +777,9 @@ async function checkUpdate(manual) {
     const rel = JSON.parse(r.body);
     S.settings.lastUpdateCheck = Date.now(); save();
     const version = String(rel.tag_name || '').replace(/^v/i, '');
-    const apks = (rel.assets || []).filter(a => /\.apk$/i.test(a.name));
-    const asset = apks.find(a => a.name.includes(abiTag())) || apks[0];
+    const ext = DESKTOP ? /windows.*\.exe$/i : /\.apk$/i;
+    const files = (rel.assets || []).filter(a => ext.test(a.name));
+    const asset = DESKTOP ? files[0] : files.find(a => a.name.includes(abiTag())) || files[0];
     if (!isNewer(version, APP.version) || !asset) {
       updateInfo = null;
       if (manual) toast(t('У вас последняя версия'));

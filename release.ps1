@@ -8,13 +8,15 @@
     1. Ставит номер версии в android/app/build.gradle (versionName, versionCode + 1) и в www/js/app.js.
     2. Скачивает ядро libv2ray.aar, если его нет.
     3. Собирает и подписывает APK (arm64, armv7, x86_64).
-    4. Кладёт файлы в dist/v<версия>/ вместе с SHA256SUMS.txt и notes.md.
+    4. Собирает установщик для Windows (папка desktop/), если не указан -SkipWindows.
+    4a. Кладёт файлы в dist/v<версия>/ вместе с SHA256SUMS.txt и notes.md.
     5. С ключом -Publish сразу публикует релиз на GitHub (вход в GitHub берётся из Git).
 #>
 param(
   [Parameter(Mandatory = $true)][string]$Version,
   [string]$Notes = "",
-  [switch]$Publish
+  [switch]$Publish,
+  [switch]$SkipWindows
 )
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
@@ -66,6 +68,37 @@ foreach ($abi in $map.Keys) {
   Copy-Item $src "$out\$name" -Force
   $sums += "$((Get-FileHash "$out\$name" -Algorithm SHA256).Hash.ToLower())  $name"
 }
+
+# --- Windows: установщик (Electron + xray.exe) ---
+$desk = "$root\desktop"
+if (-not $SkipWindows -and (Test-Path "$desk\package.json")) {
+  $pkg = Get-Content "$desk\package.json" -Raw -Encoding UTF8
+  $pkg = $pkg -replace '"version": "[^"]*"', "`"version`": `"$Version`""
+  [IO.File]::WriteAllText("$desk\package.json", $pkg, (New-Object Text.UTF8Encoding $false))
+  # Ядро Xray для Windows (с проверкой контрольной суммы)
+  if (-not (Test-Path "$desk\core\xray.exe")) {
+    Write-Host "Скачиваю Xray для Windows…"
+    $xv = 'v26.11.9'
+    $dl = "$root\tools\dl\xray-win"
+    New-Item -ItemType Directory -Force $dl | Out-Null
+    Invoke-WebRequest "https://github.com/XTLS/Xray-core/releases/download/$xv/Xray-windows-64.zip" -OutFile "$dl\Xray-windows-64.zip"
+    Invoke-WebRequest "https://github.com/XTLS/Xray-core/releases/download/$xv/Xray-windows-64.zip.dgst" -OutFile "$dl\Xray-windows-64.zip.dgst"
+    $want = ([regex]::Match((Get-Content "$dl\Xray-windows-64.zip.dgst" -Raw), 'SHA2-256=\s*([0-9a-f]{64})')).Groups[1].Value
+    if ((Get-FileHash "$dl\Xray-windows-64.zip" -Algorithm SHA256).Hash.ToLower() -ne $want) { throw "Контрольная сумма Xray не совпала" }
+    Expand-Archive "$dl\Xray-windows-64.zip" "$dl\x" -Force
+    New-Item -ItemType Directory -Force "$desk\core" | Out-Null
+    foreach ($f in 'xray.exe', 'wintun.dll', 'geoip.dat', 'geosite.dat', 'LICENSE', 'LICENSE-Wintun') { Copy-Item "$dl\x\$f" "$desk\core\$f" -Force }
+  }
+  Push-Location $desk
+  try {
+    if (-not (Test-Path "node_modules\electron-builder")) { npm install --no-audit --no-fund; node node_modules\electron\install.js }
+    npx electron-builder --win nsis --x64
+    if ($LASTEXITCODE -ne 0) { throw "Сборка Windows не удалась" }
+  } finally { Pop-Location }
+  $name = "ASD-VPN-$Version-windows-setup.exe"
+  Copy-Item "$desk\build-out\$name" "$out\$name" -Force
+  $sums += "$((Get-FileHash "$out\$name" -Algorithm SHA256).Hash.ToLower())  $name"
+}
 [IO.File]::WriteAllLines("$out\SHA256SUMS.txt", $sums, (New-Object Text.UTF8Encoding $false))
 $text = if ($Notes) { $Notes } else { "Исправления и улучшения" }
 [IO.File]::WriteAllText("$out\notes.md", $text, (New-Object Text.UTF8Encoding $false))
@@ -83,5 +116,5 @@ if ($Publish) {
 Write-Host "Дальше на GitHub: Releases -> Draft a new release"
 Write-Host "  Tag: v$Version   Title: ASD VPN $Version"
 Write-Host "  Описание: текст из notes.md (его увидят в окне обновления в приложении)"
-Write-Host "  Файлы: три APK и SHA256SUMS.txt из $out"
+Write-Host "  Файлы: APK, установщик Windows и SHA256SUMS.txt из $out"
 Write-Host "  Или просто запустите скрипт с ключом -Publish"

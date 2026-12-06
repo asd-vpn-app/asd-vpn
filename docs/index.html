@@ -57,6 +57,7 @@
         <span data-i="download">Скачать для Android</span>
       </a>
       <div class="meta" id="dl-meta"><span data-i="android">Android 8.0 и новее</span></div>
+      <div class="meta" id="win-row" hidden><a id="win-link" href="#" data-i="win">Скачать для Windows 10 и 11</a></div>
       <div class="meta"><a id="all-link" href="#" data-i="other">Другие версии (armv7, x86_64)</a></div>
     </div>
   </section>
@@ -93,7 +94,7 @@
   const EN = {
     title: 'Your VPN subscription, one tap away',
     lead: 'A free client built on the Xray core. Add the link from your provider and all servers, the expiry date and traffic load on their own.',
-    download: 'Download for Android', android: 'Android 8.0 and newer', other: 'Other builds (armv7, x86_64)',
+    download: 'Download for Android', win: 'Download for Windows 10 and 11', android: 'Android 8.0 and newer', other: 'Other builds (armv7, x86_64)',
     f1t: 'Your subscription at a glance', f1: 'Paste your provider’s link and you’re set. Auto-update, expiry date, traffic left and provider announcements.',
     f2t: 'Modern protocols', f2: 'VLESS with REALITY and xhttp, VMess, Trojan, Shadowsocks, plus ready-made JSON configs with automatic server choice.',
     f3t: 'Smart routing', f3: 'Local sites go direct, ads get blocked, and you choose which apps skip the VPN.',
@@ -126,6 +127,8 @@
   if (REPO) fetch(`https://api.github.com/repos/${REPO}/releases/latest`)
     .then(r => r.json())
     .then(rel => {
+      const exe = (rel.assets || []).find(a => /windows.*\.exe$/i.test(a.name));
+      if (exe) { document.getElementById('win-link').href = exe.browser_download_url; document.getElementById('win-row').hidden = false; }
       const apk = (rel.assets || []).find(a => /arm64.*\.apk$/i.test(a.name));
       if (!apk) return;
       btn.href = apk.browser_download_url;

@@ -1,0 +1,69 @@
+{
+  "name": "asd-vpn",
+  "productName": "ASD VPN",
+  "version": "1.2.0",
+  "description": "ASD VPN — клиент для VPN-подписок на ядре Xray",
+  "author": "ASD VPN",
+  "license": "UNLICENSED",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.asd.vpn",
+    "productName": "ASD VPN",
+    "artifactName": "ASD-VPN-${version}-windows-setup.${ext}",
+    "directories": {
+      "output": "build-out"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../www",
+        "to": "www"
+      },
+      {
+        "from": "core",
+        "to": "core"
+      },
+      {
+        "from": "build/icon.ico",
+        "to": "icon.ico"
+      }
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "requestedExecutionLevel": "requireAdministrator",
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "ASD VPN",
+      "installerLanguages": [
+        "ru_RU",
+        "en_US"
+      ],
+      "multiLanguageInstaller": true
+    },
+    "electronLanguages": [
+      "ru",
+      "en-US"
+    ],
+    "compression": "maximum"
+  }
+}

@@ -17,3 +17,9 @@ android/app/libs/*.aar
 .DS_Store
 Thumbs.db
 *.log
+
+# Windows-версия: зависимости, ядро (скачивается скриптом), сборки
+desktop/node_modules/
+desktop/out/
+desktop/build-out/
+desktop/core/
