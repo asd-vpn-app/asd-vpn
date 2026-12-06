@@ -14,6 +14,8 @@ const http = require('http');
 const { spawn, execFile } = require('child_process');
 
 const DEV = !app.isPackaged;
+// Для разработки: отдельный профиль, чтобы запускаться рядом с установленной версией
+if (DEV && process.env.ASD_PROFILE) app.setPath('userData', process.env.ASD_PROFILE);
 const RES = DEV ? path.join(__dirname, '..') : process.resourcesPath;
 const WWW = DEV ? path.join(RES, 'www') : path.join(RES, 'www');
 const CORE = DEV ? path.join(__dirname, 'core') : path.join(RES, 'core');
@@ -221,6 +223,11 @@ async function realPing(config, url, timeoutMs) {
   const c = JSON.parse(config);
   c.log = { loglevel: 'none' };
   c.inbounds = [{ tag: 'ping-in', protocol: 'http', listen: '127.0.0.1', port }];
+  // Для замера не нужны базы стран и фоновые проверки: ядро стартует быстрее и легче
+  delete c.observatory; delete c.burstObservatory;
+  if (c.routing && Array.isArray(c.routing.rules)) {
+    c.routing.rules = c.routing.rules.filter(r => !JSON.stringify([r.domain, r.ip]).match(/geo(ip|site):/));
+  }
   const file = path.join(os.tmpdir(), `asdvpn-ping-${port}.json`);
   fs.writeFileSync(file, JSON.stringify(c));
   const p = spawn(XRAY, ['run', '-c', file], { cwd: CORE, windowsHide: true, env: Object.assign({}, process.env, { XRAY_LOCATION_ASSET: CORE }) });
@@ -310,12 +317,17 @@ async function installUpdate(url, name) {
 
 const asyncCalls = {
   httpGet: (id, url, h, t) => httpGet(url, h, t).then(r => resolve(id, true, r), e => resolve(id, false, String(e.message || e))),
-  ping: (id, config, url, ms) => realPing(config, url, ms).then(v => resolve(id, true, v), () => resolve(id, true, -1)),
+  // Одна повторная попытка: случайный обрыв не должен помечать живой сервер как недоступный
+  ping: (id, config, url, ms) => realPing(config, url, ms).catch(() => -1)
+    .then(v => (v > 0 ? v : realPing(config, url, ms).catch(() => -1)))
+    .then(v => resolve(id, true, v)),
   tcpPing: (id, host, port, ms) => tcpPing(host, port, ms).then(v => resolve(id, true, v)),
   listApps: id => resolve(id, true, []),
+  // В Electron 45 буфер обмена в главном процессе асинхронный
+  clipboardAsync: id => Promise.resolve(clipboard.readText()).then(t => resolve(id, true, String(t || '')), () => resolve(id, true, '')),
   vpnStart: (config, opts) => startVpn(config, opts),
   vpnStop: () => stopVpn(),
-  copy: text => clipboard.writeText(String(text)),
+  copy: text => Promise.resolve(clipboard.writeText(String(text))).catch(() => {}),
   openUrl: url => /^https?:/.test(url) && shell.openExternal(url),
   installUpdate: (url, name) => installUpdate(url, name),
   setTheme: (bg, dark) => {
@@ -326,7 +338,7 @@ const asyncCalls = {
 };
 const syncCalls = {
   vpnState: () => JSON.stringify(state),
-  clipboard: () => clipboard.readText(),
+  clipboard: () => '',
   deviceInfo: () => JSON.stringify({
     platform: 'windows', model: 'Windows PC', release: os.release(), abi: process.arch,
     appVersion: app.getVersion(), core: '',
@@ -334,7 +346,12 @@ const syncCalls = {
   coreLog: () => ['error.log', 'access.log'].map(f => `===== ${f} =====\n${readTail(path.join(LOGS, f), 24 * 1024) || '(пусто)'}`).join('\n'),
 };
 ipcMain.on('call', (e, fn, ...args) => { const f = asyncCalls[fn]; if (f) Promise.resolve().then(() => f(...args)).catch(() => {}); });
-ipcMain.on('sync', (e, fn, ...args) => { const f = syncCalls[fn]; e.returnValue = f ? f(...args) : null; });
+// Синхронный ответ должен прийти всегда, иначе окно зависнет в ожидании
+ipcMain.on('sync', (e, fn, ...args) => {
+  let v = null;
+  try { const f = syncCalls[fn]; v = f ? f(...args) : null; } catch (err) { v = null; }
+  e.returnValue = typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean' ? v : null;
+});
 
 /* ---------- Жизненный цикл ---------- */
 app.whenReady().then(() => {

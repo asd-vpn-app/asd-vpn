@@ -12,6 +12,7 @@ contextBridge.exposeInMainWorld('AndroidBridge', {
   ping: (id, config, url, timeoutMs) => send('ping', id, config, url, timeoutMs),
   tcpPing: (id, host, port, timeoutMs) => send('tcpPing', id, host, port, timeoutMs),
   listApps: id => send('listApps', id),
+  clipboardAsync: id => send('clipboardAsync', id),
   // команды
   vpnStart: (config, opts) => send('vpnStart', config, opts),
   vpnStop: () => send('vpnStop'),

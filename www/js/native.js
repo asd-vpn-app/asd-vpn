@@ -31,7 +31,8 @@ const Native = (() => {
     stop: () => B.vpnStop(),
     state: () => B.vpnState(),
     apps: () => call('listApps'),
-    clipboard: () => B.clipboard(),
+    // Android отвечает сразу, Windows — асинхронно; в обоих случаях можно await
+    clipboard: () => (B.clipboardAsync ? call('clipboardAsync') : B.clipboard()),
     copy: text => B.copy(String(text)),
     openVpnSettings: () => B.openVpnSettings(),
     toast: text => B.toast(String(text)),

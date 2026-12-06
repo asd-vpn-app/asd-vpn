@@ -873,7 +873,7 @@ const actions = {
   add: addSheet,
   demo: () => { closeSheet(); if (S.subs.some(s => s.url === 'demo')) return toast(t('Демо уже добавлено')); const sub = addSubscription('demo', demoPayload()); renderHome(); pingSub(sub); },
   paste: async () => {
-    try { const txt = Native ? Native.clipboard() : await navigator.clipboard.readText(); $('#add-input').value = txt; if (txt) loadFromInput(txt); }
+    try { const txt = Native ? await Native.clipboard() : await navigator.clipboard.readText(); $('#add-input').value = txt; if (txt) loadFromInput(txt); }
     catch { toast(t('Нет доступа к буферу — вставьте вручную')); }
   },
   qr: () => toast(t('Скоро')),
