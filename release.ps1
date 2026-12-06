@@ -9,11 +9,12 @@
     2. Скачивает ядро libv2ray.aar, если его нет.
     3. Собирает и подписывает APK (arm64, armv7, x86_64).
     4. Кладёт файлы в dist/v<версия>/ вместе с SHA256SUMS.txt и notes.md.
-  Публикацию на GitHub (Releases) делаете вы: скрипт в конце подскажет, что загрузить.
+    5. С ключом -Publish сразу публикует релиз на GitHub (вход в GitHub берётся из Git).
 #>
 param(
   [Parameter(Mandatory = $true)][string]$Version,
-  [string]$Notes = ""
+  [string]$Notes = "",
+  [switch]$Publish
 )
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
@@ -73,7 +74,14 @@ Write-Host ""
 Write-Host "Готово: $out"
 Get-ChildItem $out | ForEach-Object { Write-Host ("  {0,-32} {1,8:N1} МБ" -f $_.Name, ($_.Length / 1MB)) }
 Write-Host ""
+if ($Publish) {
+  python -I "$root\publish.py" $Version $out
+  if ($LASTEXITCODE -ne 0) { throw "Публикация не удалась" }
+  Write-Host "Опубликовано: https://github.com/asd-vpn-app/asd-vpn/releases/tag/v$Version"
+  return
+}
 Write-Host "Дальше на GitHub: Releases -> Draft a new release"
 Write-Host "  Tag: v$Version   Title: ASD VPN $Version"
 Write-Host "  Описание: текст из notes.md (его увидят в окне обновления в приложении)"
 Write-Host "  Файлы: три APK и SHA256SUMS.txt из $out"
+Write-Host "  Или просто запустите скрипт с ключом -Publish"
